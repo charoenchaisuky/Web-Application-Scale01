@@ -1,0 +1,9 @@
+DirectoryIndex dashboard.php
+
+RewriteEngine On
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteRule ^([^\.]+)$ $1.php [NC,L]
+# Block sensitive files (added 2026-11-26)
+<FilesMatch "^\.env|\.(sql|gz|bak)$">
+    Require all denied
+</FilesMatch>

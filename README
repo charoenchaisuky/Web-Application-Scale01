@@ -1,0 +1,94 @@
+### โครงสร้างโฟลเดอร์ ###
+/                     หน้าเว็บที่ผู้ใช้เปิด (URL = ชื่อไฟล์ เช่น /dashboard)
+includes/             ชิ้นส่วนที่ทุกหน้าใช้ร่วมกัน: ตรวจสิทธิ์, หัวเว็บ, เมนู, สคริปต์ท้ายหน้า, แม่แบบใบชั่ง
+services/api/         API ทั้งหมด
+services/serial-reader/  โปรแกรม Python อ่านเครื่องชั่ง (รันที่เครื่องห้องชั่ง)
+ws-server.js          WebSocket server (ใช้ node_modules/ws)
+custom/               CSS, JavaScript และฟอนต์ที่เขียนเอง
+vendor/               ไลบรารีภายนอก ห้ามแก้
+database/             ไฟล์ SQL สำหรับปรับฐานข้อมูล และไฟล์สำรอง
+cron/                 งานตามเวลา
+img/signatures, img/tickets, img/tickets_zip   ข้อมูลจริง (ลายเซ็น/ใบชั่ง) ห้ามลบ
+
+### ขั้นตอนการติดตั้งรระบบชั่งน้ำหนักรถบรรทุก (Scale Weighing System) ###
+1. ติดตั้ง Python: ดาวน์โหลดและติดตั้ง Python จาก https://www.python.org/downloads/
+   - ตรวจสอบให้แน่ใจว่าได้เลือกตัวเลือก "Add Python to PATH" ในระหว่างการติดตั้ง
+2. ติดตั้งไลบรารี: เปิดเทอร์มินัลหรือ command prompt แล้วพิมพ์คำสั่งนี้:
+     pip install pyserial 
+3. ติดตั้ง XAMPP: ดาวน์โหลดและติดตั้ง XAMPP จาก https://www.apachefriends.org/index.html
+4. เริ่มต้น Apache และ MySQL: เปิด XAMPP Control Panel แล้วเริ่มต้น Apache และ MySQL
+5. คัดลอกไฟล์: คัดลอกโฟลเดอร์ scale-weighing-system ไปยังโฟลเดอร์ htdocs ของ XAMPP (เช่น C:\xampp\htdocs\)
+6. สร้างฐานข้อมูล:
+   - เปิด phpMyAdmin: ไปที่ http://localhost/phpmyadmin/
+   - สร้างฐานข้อมูลใหม่ชื่อ scale_db
+   - นำเข้าไฟล์ scale_db.sql ที่อยู่ในโฟลเดอร์ services/api/ เพื่อสร้างตารางและข้อมูลเริ่มต้น
+7. ตั้งค่าไฟล์ .env:
+   - ไปที่โฟลเดอร์ scale-weighing-system
+
+### ขั้นตอนการสร้างรหัสผ่านแฮชสำหรับผู้ใช้ Admin เริ่มต้น ###
+1. สร้างไฟล์ PHP ชั่วคราว (เช่น hash_generator.php) ในเครื่องของคุณ และใส่โค้ดนี้
+     <?php
+     $password_to_hash = 'รหัสผ่านที่คุณต้องการ_สำหรับ_Admin_เริ่มต้น';
+     $hashed_password = password_hash($password_to_hash, PASSWORD_DEFAULT);
+     echo "Hashed Password: " . $hashed_password . "\n";
+     ?>
+
+2. รันไฟล์: เปิด Terminal หรือ Command Prompt แล้วใช้ PHP รันไฟล์ hash_generator.php ด้วยคำสั่งนี้:
+     php hash_generator.php
+
+3. คัดลอกค่า Hash ที่ได้ไปแก้ไขไฟล์ scale_db.sql ด้วยคำสั่งนี้:
+     INSERT INTO `users` (`username`, `password`, `fullname`, `role`) 
+     VALUES ('กรอกชื่อผู้ใช้', 'กรอกhashที่ได้', 'กรอกชื่อ', 'admin');
+
+### ขั้นตอนการตั้งค่าวิธีอัปเดต company ของรถ: 'never'|'always'|'only_if_null' ###
+1. เปิดไฟล์ config.php ในโฟลเดอร์ services/api/
+2. เพิ่มบรรทัดนี้ (หรือแก้ไขถ้ามีอยู่แล้ว) define('TRUCK_UPDATE_STRATEGY', 'always');
+   - เปลี่ยน 'always' เป็น 'never', 'only_if_null', หรือ 'always' ตามที่คุณต้องการ
+
+### ขั้นตอนการติดตั้ง .env ###
+1. ติดตั้ง Composer Setup ดาวน์โหลดและติดตั้ง Composer จาก https://getcomposer.org/download/
+   - ดาวน์โหลดไฟล์ ComposerSetup.exe 
+   - รันไฟล์ ComposerSetup.exe ระหว่างการติดตั้ง จะมีขั้นตอนให้คุณระบุพาธของ PHP ซึ่งคุณควรเลือกพาธเช่น C:\xampp\php\php.exe ที่คุณตั้งค่า PATH ไว้แล้ว
+   - Setup จะจัดการเพิ่มคำสั่ง composer ลงใน System PATH ของ Windows ให้โดยอัตโนมัติ
+2. ติดตั้งไลบรารี PHP dotenv:
+   - เปิด Terminal หรือ Command Prompt
+   - ไปที่โฟลเดอร์ของโปรเจกต์ เช่น cd C:\xampp\htdocs\scale-weighing-system\services\api
+   - รันคำสั่งนี้เพื่อติดตั้งไลบรารี:
+     composer require vlucas/phpdotenv
+
+### ขั้นตอนการตั้งค่า PATH ###
+1. ตั้งค่า PATH สำหรับ Windows (ถ้ายังไม่ได้ตั้งค่า):
+   - เปิด Control Panel > System and Security > System > Advanced system settings
+     หรือพิมพ์ "Environment Variables" ในช่องค้นหาของ Windows แล้วเลือก "Edit the system environment variables"
+   - คลิกที่ Environment Variables
+   - ในส่วน System variables ให้เลือกตัวแปร Path แล้วคลิก Edit
+   - คลิก New แล้วเพิ่มพาธของโฟลเดอร์ PHP ของ XAMPP เช่น C:\xampp\php\
+   - คลิก OK เพื่อบันทึกการเปลี่ยนแปลงทั้งหมด
+
+### วิธีติดตั้งไลบรารี MPDF ###
+1. เปิด Terminal หรือ Command Prompt
+2. ไปที่โฟลเดอร์ของโปรเจกต์ เช่น cd C:\xampp\htdocs\scale-weighing-system\services\api
+3. รันคำสั่งนี้เพื่อติดตั้งไลบรารี:
+     composer require mpdf/mpdf 
+     หรือ ไปที่ https://github.com/mpdf/mpdf/releases แตกไฟล์ไว้ในโฟลเดอร์ C:\xampp\htdocs\scale-weighing-system\mpdf\
+4. Restart Apache ผ่าน XAMPP Control Panel เพื่อให้การเปลี่ยนแปลงมีผล
+
+### วิธี “เปิดใช้งาน extension=gd” ใน XAMPP ###
+1. เปิดไฟล์ php.ini:
+   - ไปที่โฟลเดอร์ XAMPP ของคุณ (เช่น C:\xampp\php\)
+   - เปิดไฟล์ php.ini ด้วยโปรแกรมแก้ไขข้อความ (เช่น Notepad)
+2. ค้นหาบรรทัดที่มีคำว่า ;extension=gd:
+   - ลบบรรทัด ; ที่อยู่หน้าคำสั่ง extension=gd เพื่อเปิดใช้งาน
+     จาก ;extension=gd เป็น extension=gd
+4. Restart Apache ผ่าน XAMPP Control Panel เพื่อให้การเปลี่ยนแปลงมีผล
+
+### การตั้งค่า Serial Port สำหรับการเชื่อมต่อกับเครื่องชั่ง ###
+1. ตรวจสอบพอร์ต: เปิด Device Manager ใน Windows และตรวจสอบพอร์ต COM ที่เครื่องชั่งเชื่อมต่ออยู่
+2. ตั้งค่าพอร์ตในโค้ด Python:
+   - เปิดไฟล์ Python ที่ใช้เชื่อมต่อกับเครื่องชั่ง
+   - แก้ไขพารามิเตอร์ของ pyserial ให้ตรงกับพอร์ต COM ที่ตรวจสอบได้ เช่น
+     ser = serial.Serial('COM3', 9600, timeout=1)  # เปลี่ยน 'COM3' เป็นพอร์ตที่ถูกต้อง
+
+
+
+

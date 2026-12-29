@@ -1,0 +1,156 @@
+/* custom/css/customstyle.css */
+
+/* * 1. Import ฟอนต์หลักของระบบ (Sarabun)
+ * (แม้ว่า header.php จะ import จาก Google แล้ว แต่การมีไว้ที่นี่เป็น Best Practice
+ * หาก header.php เปลี่ยนไป)
+ * อย่างไรก็ตาม header.php ของคุณ import จาก googleapis โดยตรง
+ * ไฟล์นี้จึงอาจใช้สำหรับ CSS ที่คุณปรับแต่งเอง
+ */
+
+/* * 2. ปรับแต่งฟอนต์หลักของระบบให้เป็น Sarabun 
+ * (SB Admin 2 เดิมใช้ Nunito) 
+ */
+body {
+    font-family: 'Sarabun', sans-serif !important;
+}
+
+/* * 3. ตัวอย่างการปรับแต่งอื่นๆ 
+ * (คุณสามารถเพิ่ม CSS ที่ต้องการใช้ร่วมกันทั้งเว็บได้ที่นี่)
+ */
+.table-hover tbody tr:hover {
+    background-color: #f5f5f5; /* สีอ่อนๆ เวลา hover ตาราง */
+}
+
+/* * 4. (ทางเลือก) คุณสามารถย้าย CSS @media print 
+ * จาก ticket.php มาไว้ที่นี่ได้ หากต้องการ
+ * แต่มันจะถูกโหลดทุกหน้าโดยไม่จำเป็น
+ * การเก็บไว้ใน ticket.php (แบบที่ผมทำ) จะดีกว่าสำหรับประสิทธิภาพ
+ */
+ /* ====== เปลี่ยนฟอนต์ของ “ทุกส่วน” ในเว็บเป็นสีดำ ====== */
+/* ===========================
+   1) ทุกตัวอักษรในเว็บ = สีดำ
+   =========================== */
+body, body * {
+    color: #000 !important;
+}
+
+/* ===========================
+   2) กันไม่ให้ Sidebar กลายเป็นสีดำ
+   =========================== */
+#accordionSidebar,
+#accordionSidebar * {
+    color: #fff !important;
+}
+
+/* Hover / Active menu ของ Sidebar */
+#accordionSidebar .nav-link:hover,
+#accordionSidebar .nav-item.active .nav-link {
+    color: #fff !important;
+}
+
+#accordionSidebar .collapse-inner,
+#accordionSidebar .collapse-inner * {
+    color: #000 !important;  /* เมนูย่อยพื้นขาว */
+}
+
+/* ===========================
+   3) ป้องกัน Topbar ไม่ให้โดนเปลี่ยนสี
+   =========================== */
+.topbar,
+.topbar * {
+    color: #000 !important;
+}
+
+/* ===========================
+   4) Input / Select / Textarea
+   =========================== */
+input,
+textarea,
+select {
+    color: #000 !important;
+}
+
+input::placeholder,
+textarea::placeholder {
+    color: #444 !important;
+}
+
+/* ป้องกันลูกศรของ number-input */
+input[type=number]::-webkit-inner-spin-button,
+input[type=number]::-webkit-outer-spin-button {
+    opacity: .7;
+}
+
+.no-wrap-col {
+    white-space: nowrap !important;
+    width: 165px  !important;  /* ปรับตามจำนวนปุ่ม */
+    min-width: 165px  !important;
+    max-width: 165px  !important;
+    text-align: center;
+}
+
+.no-wrap-col-medium {
+    white-space: nowrap !important;
+    width: 90px  !important;  /* ปรับตามจำนวนปุ่ม */
+    min-width: 90px  !important;
+    max-width: 90px  !important;
+    text-align: center;
+}
+
+.no-wrap-col-small {
+    white-space: nowrap !important;
+    width: 65px  !important;  /* ปรับตามจำนวนปุ่ม */
+    min-width: 65px  !important;
+    max-width: 65px  !important;
+    text-align: center;
+}
+
+/* =========================================================
+      GLOBAL — TAB NAV PILLS ใช้ทุกหน้าในระบบ
+========================================================= */
+
+.app-tabs .nav-link {
+    font-size: 1.1rem;
+    font-weight: 600;
+    padding: 12px 24px;
+    border-radius: 10px;
+    margin-right: 10px;
+    background: #f8f9fc;
+    border: 2px solid #d1d5db;
+    color: #4b5563 !important;
+    transition: 0.2s ease;
+}
+
+.app-tabs .nav-link:hover {
+    background: #e7efff;
+    border-color: #4e73df;
+    color: #2e59d9 !important;
+}
+
+.app-tabs .nav-link.active {
+    background: #4e73df !important;
+    border-color: #2e59d9 !important;
+    color: #fff !important;
+    box-shadow: 0 2px 6px rgba(78,115,223,0.3);
+}
+
+.app-tabs .nav-link i {
+    font-size: 1.2rem;
+}
+
+/* custom/js/profile.js */
+.sw-field {
+    position: relative;
+    margin-bottom: 18px;
+}
+
+.sw-eye {
+    position: absolute;
+    right: 110px;
+    top: 62%;
+    transform: translateY(-50%);
+    cursor: pointer;
+    font-size: 18px;
+    color: #444;
+    z-index: 9999;
+}
